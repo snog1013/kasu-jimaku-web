@@ -211,7 +211,7 @@ function renderCurrent() {
   const s = P.segs[P.cur];
   const el = $('#now');
   P.revealed = false;
-  if (!s) { el.innerHTML = `<div class="empty">${P.segs.length ? '' : 'まだ字幕がありません'}</div>`; }
+  if (!s) { el.innerHTML = `<div class="empty">${P.segs.length ? '▶ で再生、または下の行をタップ' : (P.item && P.loading ? '字幕を読み込み中…' : 'まだ字幕がありません')}</div>`; }
   else {
     el.innerHTML = `<div class="ko">${esc(s.ko)}</div>` +
       (P.hideJa ? '<button class="reveal">日本語を見る</button>'
@@ -273,9 +273,12 @@ async function openItem(id, segId) {
   document.title = item.title;
   P.item = item; P.segs = []; P.cur = -1; P.repeat = false;
   $('#repeat').setAttribute('aria-pressed', 'false');
+  P.loading = true;
   $('#lines').innerHTML = ''; renderCurrent();
   try { P.segs = await loadSubs(item); } catch { toast('字幕を読み込めませんでした。電波のよいところで開き直してください'); }
-  renderLines();
+  P.loading = false;
+  if (P.item !== item) return;  // 読み込み中に戻った
+  renderLines(); renderCurrent();
   let start = 0;
   const seg = segId != null ? P.segs.find((s) => s.id === segId) : null;
   if (seg) start = Math.max(0, seg.start - 0.1);
